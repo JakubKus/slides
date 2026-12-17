@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+		/>
+
+		<title>Owasp in practice</title>
+
+		<link rel="stylesheet" href="dist/reset.css" />
+		<link rel="stylesheet" href="dist/reveal.css" />
+		<link rel="stylesheet" href="dist/theme/black.css" />
+
+		<!-- Theme used for syntax highlighted code -->
+		<link rel="stylesheet" href="dist/plugin/highlight/monokai.css" />
+
+		<style>
+			.reveal :not(pre) > code {
+				background: rgba(255, 255, 255, 0.12);
+				color: #f8c555;
+				padding: 0.1em 0.3em;
+				border-radius: 0.2em;
+				font-size: 0.9em;
+			}
+			.reveal section img {
+				margin: 0;
+			}
+			.reveal section .code-wrapper {
+				width: 100%;
+			}
+			.reveal .xss {
+				height: 90vh;
+				align-content: start;
+				justify-content: start;
+				display: grid;
+				grid-template-columns: 680px 1fr;
+				grid-template-rows: auto auto;
+				align-items: start;
+				gap: 30px 50px;
+				text-align: left;
+				padding: 40px 60px;
+				margin: auto;
+			}
+			.reveal .xss > * {
+				min-width: 0;
+			}
+			.reveal .xss img {
+				max-width: 100%;
+			}
+			.reveal .sqli {
+				padding: 40px 60px;
+			}
+			.reveal .sqli-row {
+				display: flex;
+				justify-content: center;
+				gap: 80px;
+				margin-top: 30px;
+			}
+			.reveal .sqli img {
+				max-width: 100%;
+			}
+			.reveal .open-redirect {
+				padding: 15px 40px;
+			}
+			.reveal .open-redirect-row {
+				display: flex;
+				justify-content: center;
+				gap: 80px;
+				margin-bottom: 30px;
+			}
+			.reveal .open-redirect img {
+				max-width: 100%;
+			}
+			.reveal .open-redirect p {
+				margin-top: 5px;
+			}
+			.reveal .csrf-horizontal {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 30px;
+			}
+			.reveal .container-fit-left {
+				width: fit-content;
+				margin: auto;
+				text-align: left;
+			}
+			.reveal .mt50 {
+				margin-top: 50px;
+			}
+			.reveal .mt35 {
+				margin-top: 35px;
+			}
+			.reveal .mb35 {
+				margin-bottom: 35px;
+			}
+			.reveal section * {
+				text-transform: none !important;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="reveal">
+			<div class="slides">
+				<section>
+					<h2>OWASP in practice:</h2>
+					<h2>From a&nbsp;simple redirect to real-world hacks</h2>
+				</section>
+
+				<section>
+					<h3>About me</h3>
+					<ul>
+						<li>Hi, my name is <code>Jakub Kuś</code> 👋</li>
+						<li>Fullstack Developer - most often I use React and Node (Express/Koa)</li>
+						<li><strong>NOT</strong> a security specialist/pentester - just learned some basics</li>
+						<li>First time on stage 🐣</li>
+					</ul>
+				</section>
+
+				<section>
+					<p><img src="images/misc/cves.png" alt="" /></p>
+				</section>
+
+				<section>
+					<p>
+						<img src="images/misc/owasp-top-10-2017.png" alt="" />
+						<small style="display: block">
+							source:
+							<a href="https://wiki.owasp.org/images/7/72/OWASP_Top_10-2017_%28en%29.pdf.pdf">
+							  https://wiki.owasp.org/images/7/72/OWASP_Top_10-2017_%28en%29.pdf.pdf
+							</a>
+						</small>
+					</p>
+				</section>
+
+				<section>
+					<p>
+						<img src="images/misc/baw-book.png" alt="" />
+						<small style="display: block">
+							source:
+							<a href="https://lubimyczytac.pl/ksiazka/4908204/bezpieczenstwo-aplikacji-webowych">
+								https://lubimyczytac.pl/ksiazka/4908204/bezpieczenstwo-aplikacji-webowych
+							</a>
+						</small>
+					</p>
+					<p class="fragment">NOT SPONSORED!</p>
+				</section>
+
+				<section>
+					<div class="r-stack">
+						<div>
+							<img src="images/misc/owasp-top-10-2025.png">
+							<small style="display: block">source: <a href="https://top10.owasp.org/2025">https://top10.owasp.org/2025</a></small>
+						</div>
+						<div>
+							<img class="fragment" src="images/misc/owasp-top-10-2025-selected.png">
+							<small style="display: block">source: <a href="https://top10.owasp.org/2025">https://top10.owasp.org/2025</a></small>
+						</div>
+					</div>
+				</section>
+
+				<section>
+					<h3 style="margin-bottom: 0">XSS - Cross-site scripting</h3>
+					<h5>(OWASP Top  5 - Injection)</h5>
+					<p><img src="images/xss/1-infographic.png" alt="" /></p>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<h3>Types of xss attacks:</h3>
+						<img src="images/xss/table.png">
+						<small style="display: block">source:
+							<a href="https://owasp.org/www-community/Types_of_Cross-Site_Scripting">
+								https://owasp.org/www-community/Types_of_Cross-Site_Scripting
+							</a>
+						</small>
+					</div>
+				</section>
+
+				<section data-transition="fade">
+					<div class="xss">
+						<div>
+							<h4>Stored Server XSS (1/4)</h4>
+							<img src="images/xss/1-table.png">
+						</div>
+						<div class="fragment" data-fragment-index="0">
+							<h6>The code:</h6>
+							<img src="images/xss/1-code.png">
+						</div>
+						<div class="fragment" data-fragment-index="1">
+							<h6>Attack result:</h6>
+							<img src="images/xss/1-attack-result.png">
+						</div>
+						<div class="fragment" data-fragment-index="2">
+							<h6>Fix - escape dangerous characters like <code>&lt;, &gt;, ', "</code>:</h6>
+							<img src="images/xss/1-fix.png">
+						</div>
+					</div>
+				</section>
+
+				<section data-transition="none">
+					<div class="xss">
+						<div>
+							<h4>Stored Client XSS (2/4)</h4>
+							<img src="images/xss/2-table.png">
+						</div>
+						<div class="fragment" data-fragment-index="0">
+							<h6>The code:</h6>
+							<img src="images/xss/2-code.png">
+						</div>
+						<div class="fragment" data-fragment-index="1">
+							<h6>Attack result:</h6>
+							<img src="images/xss/2-attack-result.png">
+						</div>
+						<div class="fragment" data-fragment-index="2">
+							<h6>Fix - use <code>textContent</code> instead of <code>innerHTML</code>:</h6>
+							<img src="images/xss/2-fix.png">
+						</div>
+					</div>
+				</section>
+
+				<section data-transition="none">
+					<div class="xss">
+						<div>
+							<h4>Stored Client XSS (2/4)</h4>
+							<img src="images/xss/2-table.png">
+						</div>
+						<div>
+							<img src="images/xss/2-dang-set-inner-html.png">
+						</div>
+					</div>
+				</section>
+
+				<section data-transition="none">
+					<div class="xss">
+						<div>
+							<h4>Reflected Server XSS (3/4)</h4>
+							<img src="images/xss/3-table.png">
+						</div>
+						<div class="fragment" data-fragment-index="0">
+							<h6>The code:</h6>
+							<img src="images/xss/3-code.png">
+						</div>
+						<div class="fragment" data-fragment-index="1">
+							<h6>Attack result:</h6>
+							<img src="images/xss/3-attack-result.png">
+						</div>
+						<div class="fragment" data-fragment-index="2">
+							<h6>Fix - escape dangerous characters like <code>&lt;, &gt;, ', "</code>:</h6>
+							<img src="images/xss/3-fix.png">
+						</div>
+					</div>
+				</section>
+
+				<section data-transition="none">
+					<div class="xss">
+						<div>
+							<h4>Reflected Client XSS (4/4)</h4>
+							<img src="images/xss/4-table.png">
+						</div>
+						<div class="fragment" data-fragment-index="0">
+							<h6>The code:</h6>
+							<img src="images/xss/4-code.png">
+						</div>
+						<div class="fragment" data-fragment-index="1">
+							<h6>Attack result:</h6>
+							<img src="images/xss/4-attack-result.png">
+						</div>
+						<div class="fragment" data-fragment-index="2">
+							<h6>Fix - use <code>textContent</code> instead of <code>innerHTML</code>:</h6>
+							<img src="images/xss/4-fix.png">
+						</div>
+					</div>
+				</section>
+
+				<section>
+					<h4 class="mb35">XSS prevention summary:</h4>
+					<h5>- Escape dangerous characters like <code>&lt;, &gt;, ', "</code></h5>
+					<h5>- Use <code>textContent</code> instead of <code>innerHTML</code></h5>
+					<p><img src="images/xss/dang-set-inner-html-small.png" alt="" /></p>
+				</section>
+
+				<section>
+					<h3 style="margin-bottom: 0">SQLI - SQL Injection</h3>
+					<h5>(OWASP Top  5 - Injection)</h5>
+					<p><img src="images/sqli/1-infographic.png" alt="" /></p>
+				</section>
+
+				<section>
+					<div class="sqli container-fit-left">
+						<div>
+							<h6>The code:</h6>
+							<img src="images/sqli/1-code.png">
+						</div>
+						<div class="sqli-row">
+							<div class="fragment">
+								<h6>Attack input - sign in as an admin:</h6>
+								<img src="images/sqli/1-attack-input.png">
+							</div>
+							<div class="fragment">
+								<h6>Attack result:</h6>
+								<img src="images/sqli/1-attack-result.png">
+							</div>
+						</div>
+						<p class="fragment">Fix: use <code>parameterized queries</code> or <code>Query builder</code> or <code>ORM</code></p>
+					</div>
+				</section>
+
+				<section>
+					<h4>Not obvious attack vector:</h4>
+					<p><img src="images/sqli/1-car-plate.png" alt="" /></p>
+				</section>
+
+				<section>
+					<h3 style="margin-bottom: 0">Open Redirect</h3>
+					<h5>(OWASP Top 1 - Broken Access Control)</h5>
+					<p><img src="images/open-redirect/1-infographic.png" alt="" /></p>
+				</section>
+
+				<section>
+					<div class="open-redirect container-fit-left">
+						<div class="open-redirect-row">
+							<div>
+								<h6>The code:</h6>
+								<img src="images/open-redirect/1-code.png">
+							</div>
+							<div class="fragment">
+								<h6>Fix - sanitize the url:</h6>
+								<img src="images/open-redirect/1-fix.png">
+							</div>
+						</div>
+						<div>
+							<div class="fragment">
+								<h6><code>createSafeNext</code> basic white list implementation:</h6>
+								<img src="images/open-redirect/1-fix-implementation.png">
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>Processing user urls - my recommendation:</p>
+						<img src="images/open-redirect/1-lists-meme.png">
+					</div>
+				</section>
+
+				<section>
+					<h3>Facebook case (2013):</h3>
+					<p>
+						<img src="images/open-redirect/2-fb.png" alt="" />
+						<img src="images/open-redirect/2-fb-mark.png" alt="" />
+						<small style="display: block">
+							source:
+							<a href="https://web.archive.org/web/20160304013410/http://www.nirgoldshlager.com/2013/02/how-i-hacked-facebook-oauth-to-get-full.html">
+								https://web.archive.org/web/20160304013410/http://www.nirgoldshlager.com/2013/02/how-i-hacked-facebook-oauth-to-get-full.html
+							</a>
+						</small>
+					</p>
+				</section>
+
+				<section>
+					<h3>Nostalgia alert 📢</h3>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							<b>Step 1/4</b>:
+							<br>
+							Facebook uses OAuth in their apps
+						</p>
+						<img src="images/open-redirect/2-fb-step-1.png">
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							<b>Step 2/4</b>:
+							<br>Fb app passes state but it doesn't allow redirecting it to <b>any</b> domain
+						</p>
+						<img src="images/open-redirect/2-fb-step-2.png">
+						<br>
+						<img src="images/open-redirect/2-fb-step-2-5.png">
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							<b>Step 3/4</b>:
+							<br>
+							He finds he can pass fb sub-domain - <code>touch.facebook.com</code>
+							<br>
+							as <code>?next=</code> param with his own <code>testestestte</code> fb app
+						</p>
+						<img src="images/open-redirect/2-fb-step-3.png">
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							So it’s possible to get <code>access token</code> of any user who clicks
+							<br>
+							the link and then submits the dialog
+						</p>
+						<img src="images/open-redirect/2-fb-step-3-5.png">
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p><b>Step 4/4</b>: 💀</p>
+						<img src="images/open-redirect/2-fb-step-4.png">
+						<div class="fragment mt35">
+							<h5>
+								So... basically you can skip the access modal and
+								<br>
+								get full account control by just single url click
+							</h5>
+							<img src="images/open-redirect/2-fb-step-4-5.png">
+						</div>
+					</div>
+				</section>
+
+				<section>
+					<h3>Uber case (2017):</h3>
+					<p>
+						<img src="images/open-redirect/3-uber.png" alt="" />
+						<small style="display: block">source: <a href="https://hackerone.com/reports/202781">https://hackerone.com/reports/202781</a></small>
+					</p>
+					<p>
+						<img src="images/open-redirect/3-uber-crash.png" alt="" />
+						<small style="display: block">(not a real photo)</small>
+					</p>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p><b>Steps</b>:</p>
+						<img src="images/open-redirect/3-uber-steps.png">
+						<div class="r-stack mt35">
+							<p class="fragment fade-in-then-out">Attacker link → Fb OAuth → Uber login page → Uber logout page → Attacker (via referer)</p>
+							<p class="fragment">Attacker link → <code>Fb OAuth</code> → Uber login page → Uber logout page → Attacker (via referer)</p>
+						</div>
+						<div class="fragment mt35">
+							<img src="images/open-redirect/3-login-w-fb.webp">
+						</div>
+					</div>
+				</section>
+
+				<section>
+					<h3 style="margin-bottom: 0">CSRF - Cross-Site Request Forgery</h3>
+					<h5>(OWASP Top 1 - Broken Access Control)</h5>
+					<p><img src="images/csrf/1-infographic.png" alt="" /></p>
+				</section>
+
+				<section>
+					<div class="sqli container-fit-left">
+						<div class="sqli-row">
+							<div>
+								<h6>The code:</h6>
+								<img src="images/csrf/2-code.png">
+							</div>
+							<div class="fragment">
+								<h6>Form on attacker site with POST <code>simple request</code></h6>
+								<img src="images/csrf/2-attacker-code.png">
+							</div>
+						</div>
+						<div class="sqli-row">
+							<div class="fragment">
+								<h6>Request as a user authenticated on the server:</h6>
+								<img src="images/csrf/2-request.png">
+							</div>
+							<div class="fragment">
+								<h6>Attack result:</h6>
+								<img src="images/csrf/2-attack-result.png">
+							</div>
+						</div>
+						<p class="fragment">Fix: use <code>CSRF tokens</code></p>
+						<h6 class="fragment">(or teach users to not open scam sites 🙃)</h6>
+					</div>
+				</section>
+
+				<section>
+					<h3 style="margin-bottom: 0">Wordpress case (2019):</h3>
+					<h5>CSRF + XSS</h5>
+					<p>
+						<img src="images/csrf/3-wp.png" alt="" />
+						<small style="display: block">
+							source:
+							<a href="https://www.sonarsource.com/blog/wordpress-csrf-to-rce">
+								https://www.sonarsource.com/blog/wordpress-csrf-to-rce
+							</a>
+						</small>
+					</p>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							<b>Step 1/6</b>:
+							<br>
+							<b>Lure</b> - get a logged-in admin to visit the attacker's page
+						</p>
+						<div class="csrf-horizontal">
+							<span>comment:</span>
+							<img src="images/csrf/3-wp-step-1.png">
+							<div>
+								<img src="images/csrf/3-wp-step-1-security-guy.gif" style="width: 250px">
+								<small style="display: block">source: <a href="https://tenor.com">tenor.com</a></small>
+							</div>
+						</div>
+						<p class="fragment mt35">
+							<b>Step 2/6</b>:
+							<br>
+							<b>CSRF comment</b> - The page (<span style="color: #b2486a">attacker.com</span>) auto-posts <br> a comment to the website via form
+						</p>
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							<b>Step 3/6</b>:
+							<br>
+							<b>Sanitizer flaw</b> - comment posted by attacker (as admin) <br> is routed through the weaker filter
+						</p>
+						<img src="images/csrf/3-wp-step-3.png">
+						<h6><span style="color: red">1</span> - check if user is admin (<code>true</code>)</h6>
+						<h6><span style="color: red">2</span> - check if nonce is correct (<code>false</code>, attacker didn’t prepare one)</h6>
+						<h6><span style="color: red">3</span> - Actual flaw, this filter is more permissive than (<span style="color: red">4</span>) and accepts extra HTML</h6>
+						<h6><span style="color: red">4</span> - Less permissive filter, accepts only basic HTML</h6>
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							<b>Step 4/6</b>:
+							<br>
+							<b>Attribute breakout</b> - The <code>&lt;a&gt;</code> tag SEO rewrite joins attributes unescaped.
+							<br>
+							It allows injecting a stored XSS
+						</p>
+						<img src="images/csrf/3-wp-step-4.png">
+						<div class="fragment">
+							<h6>So this:</h6>
+							<img src="images/csrf/3-wp-step-4-prepared-a.png">
+							<h6>Turns into this:</h6>
+							<img src="images/csrf/3-wp-step-4-parsed-a.png">
+						</div>
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							<b>Step 5/6</b>:
+							<br>
+							<b>Invisible trigger</b> - Iframes are not protected by <code>X-Frame-Options</code>.
+							<br>
+							It allows a <b>hidden</b> cursor-following iframe on attacker’s page
+							<br>
+							to fire the XSS in the admin's session
+						</p>
+						<div class="csrf-horizontal">
+							<img src="images/csrf/3-wp-step-5.png">
+							<span>← Just an example. In real attack <br> it would be invisible and pointing <br> on a comment with <code>onmouseover</code></span>
+						</div>
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							<b>Step 6/6</b>:
+							<br>
+							<b>RCE</b> - The evil script edits theme’s public .php file
+							<br>
+							directly from a dashboard to insert a backdoor
+						</p>
+						<img src="images/csrf/3-wp-step-6-michael.png">
+					</div>
+				</section>
+
+				<section>
+					<h3>Summary:</h3>
+					<div class="container-fit-left">
+						<ol>
+							<li>Lure admin to <a href="https://attacker.com">attacker.com</a></li>
+							<li>Post comment as admin</li>
+							<li>Abuse weaker sanitization for admins</li>
+							<li>Abuse attribute rewrite</li>
+							<li>Trigger <code>onmouseover</code> via unprotected iframe</li>
+							<li>Insert backdoor to theme via script</li>
+						</ol>
+						<p>You’ve got full code execution 🎉</p>
+					</div>
+				</section>
+
+				<section>
+					<h3 style="margin-bottom: 0">SSRF - Server-side request forgery</h3>
+					<h5>(OWASP Top 1 - Broken Access Control)</h5>
+					<p><img src="images/ssrf/1-infographic.png" alt="" /></p>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<h5>Google has translate the page function:</h5>
+						<img src="images/ssrf/1-google-1.png">
+						<small style="display: block">source: <a href="https://google.com">google.com</a></small>
+						<h5 class="mt35">And it takes the page address as a subdomain:</h5>
+						<img src="images/ssrf/1-google-2.png">
+					</div>
+				</section>
+
+				<section>
+					<div class="sqli container-fit-left">
+						<div class="sqli-row">
+							<div>
+								<h6>The code:</h6>
+								<img src="images/ssrf/2-code.png">
+							</div>
+							<div class="fragment">
+								<h6>Attack result - <code>ElasticSearch</code> query execution:</h6>
+								<h6>Url used: <a href="http://localhost:3000/api/translate?url=http://127.0.0.1:9200/users/_search">/api/translate?url=http://127.0.0.1:9200/users/_search</a></h6>
+								<img src="images/ssrf/2-attack-result.png">
+							</div>
+							<div class="fragment">
+								<h5>Fixes:</h5>
+								<ul>
+									<h6><li>Add auth in internal services<ul><li>Internal != trusted</li></ul></li></h6>
+									<h6><li>Isolated environment<ul><li>e.g containers, serverless</li></ul></li></h6>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<section>
+					<h3 style="margin-bottom: 0">Github case (2017):</h3>
+					<h5>SSRF + CR-LF Injection</h5>
+					<p>
+						<img src="images/ssrf/3-gh.png" alt="" />
+						<small style="display: block">
+							source:
+							<a href="https://blog.orange.tw/posts/2017-07-how-i-chained-4-vulnerabilities-on">
+								https://blog.orange.tw/posts/2017-07-how-i-chained-4-vulnerabilities-on
+							</a>
+						</small>
+					</p>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p><b>Case context</b>:</p>
+						<img src="images/ssrf/3-gh-context.png">
+						<p>
+							GitHub Enterprise Server (GHES) can be self-hosted.
+							<br>
+							You can create a webhook on:
+							<br>
+							<a href="https://<host>/<user>/<repo>/settings/hooks/new">https://&lt;host&gt;/&lt;user&gt;/&lt;repo&gt;/settings/hooks/new</a>
+						</p>
+						<p class="mt35">
+							When creating a webhook, you can pass payload url
+							<br>
+							which will get called on specific GIT command
+						</p>
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							<b>Step 1/6</b>:
+							<br>
+							GHES was using <code>faraday</code> lib (<code>Ruby</code>) which only blacklisted addresses.
+							<br>
+							In Linux address <code>0</code> is localhost, so <code>http://0/</code> worked
+						</p>
+						<img src="images/ssrf/3-gh-step-1-same-picture.png">
+						<p class="mt35">Fun fact, you could use <a href="http://0:9200/_shutdown">http://0:9200/_shutdown</a> to disable <code>ElasticSearch</code></p>
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							<b>Step 2/6</b>:
+							<br>
+							There was <code>Graphite</code> (real-time graphing system) running on port <code>:8000</code>.
+							<br>
+							If you pass url there, it would fetch it and process the result
+						</p>
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							<b>Step 3/6</b>:
+							<br>
+							CR-LF injection: <code>%0D%0A</code> is URL encoded version of <code>\r\n</code> (newline characters)
+						</p>
+						<div class="csrf-horizontal">
+							<img src="images/ssrf/3-gh-step-3.png">
+							<span>← It may look like a not big deal, but it will<br>allow us to send any Memcached queries</span>
+						</div>
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							<b>Step 4/6</b>:
+							<br>
+							Smuggle Memcached protocol
+							<br>
+							Memcached syntax for key-value pair:
+						</p>
+						<p class="mt35">
+							<code>set
+								<span style="color: #38761d">&lt;key&gt;</span>
+								<span style="color: #1155cc">&lt;flags&gt;</span>
+								<span style="color: #674ea7">&lt;expiry&gt;</span>
+								<span style="color: #f1c232">&lt;bytes_number&gt;</span>
+							</code>
+							&nbsp;\r\n
+						</p>
+						<p><code><span style="color: #895129">&lt;value&gt;</span></code></p>
+					</div>
+					<div class="container-fit-left mt50">
+						<p style="font-size: 32px">
+							<code>set
+								<span style="color: #38761d">githubproductionsearch/queries/code_query:857b...6256:v3:count</span>
+								<span style="color: #1155cc">0</span>
+								<span style="color: #674ea7">60</span>
+								<span style="color: #f1c232">${marshal_code.length}</span>
+							</code>
+							&nbsp;\r\n
+						</p>
+						<p style="font-size: 32px"><code><span style="color: #895129">${marshal_code}</span></code></p>
+					</div>
+					<img class="mt35" src="images/ssrf/3-gh-step-4-smuggle.gif">
+					<small style="display:block">source: <a href="https://tenor.com">tenor.com</a></small>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							<b>Step 5/6</b>:
+							<br>
+							Marshal in Ruby is like <code>JSON.parse/stringify</code> in JS
+						</p>
+						<img class="mt35" src="images/ssrf/3-gh-step-5.png">
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<p>
+							<b>Step 6/6</b>:
+							<br>
+							Full RCE url 🎉
+						</p>
+						<img src="images/ssrf/3-gh-step-6.png">
+						<small style="display: block">
+							source:
+							<a href="https://www.youtube.com/watch?v=GoO7_lCOfic">
+								https://www.youtube.com/watch?v=GoO7_lCOfic
+							</a>
+						</small>
+					</div>
+				</section>
+
+				<section>
+					<div class="container-fit-left">
+						<h6>Full url breakdown:</h6>
+						<img src="images/ssrf/3-gh-step-6-url.png">
+						<h6 class="mt35">Summary:</h6>
+						<img src="images/ssrf/3-gh-step-6-summary.png">
+						<p><code>http://0/</code> → <code>Graphite</code> → CR-LF → Memcached → Insert Marshal → RCE</p>
+					</div>
+				</section>
+
+				<section>
+					<h2>If you were to remember just one thing from <br> this presentation, let it be this:</h2>
+					<h2 class="mt35"><code>NEVER TRUST USER INPUT</code></h2>
+				</section>
+
+				<section>
+					<h2>Thank you! 🙏</h2>
+					<h3 class="mt50">Questions? ❓</h3>
+					<br>
+					<br>
+					<br>
+					<h5>Sometimes I tweet at: <code>@jakubkus_</code></h5>
+					<h5>You can get slides here: <a href="https://slides.com/jakub_kus">slides.com/jakub_kus</a> 🎞️</h5>
+					<h5>More about me: <a href="https://jakubkus.com">jakubkus.com</a> 👨‍💻</h5>
+				</section>
+			</div>
+		</div>
+
+		<script src="dist/reveal.js"></script>
+		<script src="dist/plugin/notes.js"></script>
+		<script src="dist/plugin/highlight.js"></script>
+		<script>
+			// More info about initialization & config:
+			// - https://revealjs.com/initialization/
+			// - https://revealjs.com/config/
+			Reveal.initialize({
+				controls: false,
+				history: true,
+				width: '100%',
+				height: '100%',
+				progress: false,
+				slideNumber: 'c/t',
+				// pdfSeparateFragments: false,
+				// Learn about plugins: https://revealjs.com/plugins/
+				plugins: [RevealHighlight, RevealNotes],
+			});
+		</script>
+	</body>
+</html>
