@@ -31,7 +31,8 @@
 				width: 100%;
 			}
 			.reveal .xss {
-				height: 90vh;
+				/* 1134px = 90% of DESIGN_HEIGHT (see the script below) */
+				height: max(90vh, 1134px);
 				align-content: start;
 				justify-content: start;
 				display: grid;
@@ -814,17 +815,37 @@
 			// More info about initialization & config:
 			// - https://revealjs.com/initialization/
 			// - https://revealjs.com/config/
+
+			// Smallest window in which every slide fits at full size. Larger windows
+			// use all available space, smaller ones get this layout scaled down.
+			const DESIGN_WIDTH = 1848;
+			const DESIGN_HEIGHT = 1050;
+			const MARGIN = 0.04;
+
+			const smallScreen = window.matchMedia(
+				`(max-width: ${DESIGN_WIDTH - 0.02}px), (max-height: ${DESIGN_HEIGHT - 0.02}px)`
+			);
+			const getSlideSize = () =>
+				smallScreen.matches
+					? { width: DESIGN_WIDTH * (1 - MARGIN), height: DESIGN_HEIGHT * (1 - MARGIN) }
+					: { width: '100%', height: '100%' };
+
 			Reveal.initialize({
 				controls: false,
 				history: true,
-				width: '100%',
-				height: '100%',
+				...getSlideSize(),
+				margin: MARGIN,
+				minScale: 0.05,
+				// Keep regular slides on phones instead of switching to the scroll view
+				scrollActivationWidth: null,
 				progress: false,
 				slideNumber: 'c/t',
 				// pdfSeparateFragments: false,
 				// Learn about plugins: https://revealjs.com/plugins/
 				plugins: [RevealHighlight, RevealNotes],
 			});
+
+			smallScreen.addEventListener('change', () => Reveal.configure(getSlideSize()));
 		</script>
 	</body>
 </html>
