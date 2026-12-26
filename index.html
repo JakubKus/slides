@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<meta name="description" content="Slides from talks by Jakub Kuś" />
+
+		<title>Slides - Jakub Kuś</title>
+
+		<style>
+			:root {
+				--background: #ffffff;
+				--foreground: #09090b;
+				--card: #ffffff;
+				--muted: #f4f4f5;
+				--muted-foreground: #63636b;
+				--border: #e4e4e7;
+				--border-hover: #a1a1aa;
+				--ring: #71717a;
+				--radius: 0.75rem;
+			}
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--background: #09090b;
+					--foreground: #fafafa;
+					--card: #18181b;
+					--muted: #27272a;
+					--muted-foreground: #a1a1aa;
+					--border: #2e2e33;
+					--border-hover: #52525b;
+					--ring: #a1a1aa;
+				}
+			}
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				background: var(--background);
+				color: var(--foreground);
+				font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+				line-height: 1.5;
+				-webkit-font-smoothing: antialiased;
+			}
+			.container {
+				max-width: 64rem;
+				margin: 0 auto;
+				padding: clamp(2.5rem, 8vw, 6rem) 1.5rem;
+			}
+			header {
+				margin-bottom: 2.5rem;
+			}
+			h1 {
+				margin: 0;
+				font-size: 2.25rem;
+				font-weight: 700;
+				line-height: 1.2;
+				letter-spacing: -0.025em;
+			}
+			header p {
+				margin: 0.5rem 0 0;
+				color: var(--muted-foreground);
+			}
+			a {
+				color: inherit;
+			}
+			a:focus-visible {
+				outline: 2px solid var(--ring);
+				outline-offset: 2px;
+			}
+			.decks {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+				gap: 1rem;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+			.card {
+				display: flex;
+				flex-direction: column;
+				height: 100%;
+				overflow: hidden;
+				background: var(--card);
+				border: 1px solid var(--border);
+				border-radius: var(--radius);
+				box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+				text-decoration: none;
+				transition: border-color 0.15s;
+			}
+			.card:hover {
+				border-color: var(--border-hover);
+			}
+			.card img {
+				display: block;
+				width: 100%;
+				height: auto;
+				aspect-ratio: 16 / 9;
+				object-fit: cover;
+				border-bottom: 1px solid var(--border);
+			}
+			.card-content {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				padding: 1.5rem;
+			}
+			.card h2 {
+				margin: 0;
+				font-size: 1.125rem;
+				font-weight: 600;
+				line-height: 1.4;
+				letter-spacing: -0.015em;
+			}
+			.card p {
+				margin: 0.375rem 0 1.25rem;
+				color: var(--muted-foreground);
+				font-size: 0.875rem;
+			}
+			.badges {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.375rem;
+				margin-top: auto;
+			}
+			.badge {
+				padding: 0.125rem 0.5rem;
+				background: var(--muted);
+				border-radius: 0.375rem;
+				font-size: 0.75rem;
+				font-weight: 500;
+			}
+			footer {
+				margin-top: 3rem;
+				padding-top: 1.5rem;
+				border-top: 1px solid var(--border);
+				color: var(--muted-foreground);
+				font-size: 0.875rem;
+			}
+			footer a {
+				text-underline-offset: 4px;
+			}
+			footer a:hover {
+				color: var(--foreground);
+			}
+		</style>
+	</head>
+	<body>
+		<div class="container">
+			<header>
+				<h1>Slides</h1>
+				<p>Presentations by Jakub Kuś</p>
+			</header>
+
+			<main>
+				<ul class="decks" role="list">
+					<li>
+						<a class="card" href="owasp/">
+							<img src="owasp/images/misc/cves.png" alt="" width="953" height="536" />
+							<div class="card-content">
+								<h2>OWASP in practice</h2>
+								<p>From a simple redirect to real-world hacks</p>
+								<div class="badges">
+									<span class="badge">XSS</span>
+									<span class="badge">SQL Injection</span>
+									<span class="badge">Open Redirect</span>
+									<span class="badge">CSRF</span>
+									<span class="badge">SSRF</span>
+								</div>
+							</div>
+						</a>
+					</li>
+				</ul>
+			</main>
+
+			<footer><a href="https://jakubkus.com">jakubkus.com</a></footer>
+		</div>
+	</body>
+</html>
