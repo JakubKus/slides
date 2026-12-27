@@ -4,7 +4,7 @@
 		<meta charset="utf-8" />
 		<meta
 			name="viewport"
-			content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+			content="width=device-width, initial-scale=1.0"
 		/>
 
 		<title>Owasp in practice</title>
@@ -23,6 +23,10 @@
 				padding: 0.1em 0.3em;
 				border-radius: 0.2em;
 				font-size: 0.9em;
+			}
+			/* Set while pinch-zoomed (see the script below): one finger pans the page */
+			.reveal[data-prevent-swipe] {
+				touch-action: auto;
 			}
 			.reveal section img {
 				margin: 0;
@@ -849,6 +853,12 @@
 			});
 
 			smallScreen.addEventListener('change', () => Reveal.configure(getSlideSize()));
+
+			// While pinch-zoomed, dragging should pan around the slide instead of changing it
+			const revealElement = document.querySelector('.reveal');
+			window.visualViewport?.addEventListener('resize', () => {
+				revealElement.toggleAttribute('data-prevent-swipe', window.visualViewport.scale > 1.03);
+			});
 		</script>
 	</body>
 </html>
